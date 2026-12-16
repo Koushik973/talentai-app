@@ -15,3 +15,9 @@ htmlcov/
 __pycache__/
 *.pyc
 .DS_Store
+.env
+.env.*
+.vercel
+__pycache__/
+*.pyc
+.DS_Store
