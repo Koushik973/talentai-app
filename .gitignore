@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.vercel/
+.DS_Store
+.env
+.env.*
+.vercel
+__pycache__/
+*.pyc
+.DS_Store

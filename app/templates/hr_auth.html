@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>TalentAI — HR Administrator Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <main class="min-h-screen grid lg:grid-cols-[1.05fr_.95fr]">
+    <section class="flex items-center justify-center px-6 py-12 sm:px-10 lg:px-16">
+      <div class="w-full max-w-md">
+        <a href="/" class="brand text-white"><span class="brand-mark">T</span><span>Talent<span class="text-indigo-400">AI</span></span></a>
+        <div class="mt-12">
+          <p class="eyebrow text-indigo-300">HR ADMINISTRATOR PORTAL</p>
+          <h1 class="mt-4 text-3xl font-semibold tracking-tight">Lead hiring with a clearer signal.</h1>
+          <p class="mt-3 text-slate-400">Sign in to review your candidate pipeline, search grounded resume evidence, and export hiring insights.</p>
+        </div>
+
+        <div id="hr-toast" class="mt-6 hidden rounded-xl border px-4 py-3 text-sm" role="alert"></div>
+        <div class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-2 shadow-2xl shadow-indigo-950/30">
+          <div class="grid grid-cols-2 gap-1 rounded-xl bg-slate-950 p-1" role="tablist" aria-label="HR authentication options">
+            <button id="signin-tab" class="rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-slate-900" type="button" role="tab" aria-selected="true">HR Sign In</button>
+            <button id="signup-tab" class="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white" type="button" role="tab" aria-selected="false">Create HR Account</button>
+          </div>
+          <form id="hr-form" class="space-y-4 p-5 sm:p-6">
+            <label class="field-label text-slate-300">Work email<input id="hr-email" class="field mt-1 bg-slate-950 text-white placeholder:text-slate-600" type="email" autocomplete="email" required maxlength="320" placeholder="hr@company.com"></label>
+            <label class="field-label text-slate-300">Password<input id="hr-password" class="field mt-1 bg-slate-950 text-white placeholder:text-slate-600" type="password" autocomplete="current-password" required minlength="12" maxlength="72" placeholder="At least 12 characters"></label>
+            <label id="access-code-field" class="field-label hidden text-slate-300">HR access code<input id="hr-access-code" class="field mt-1 bg-slate-950 text-white placeholder:text-slate-600" type="password" autocomplete="off" placeholder="Enter your invitation code"></label>
+            <button id="hr-submit" class="button-primary w-full" type="submit">Sign in to HR workspace</button>
+          </form>
+        </div>
+        <p class="mt-5 text-center text-xs text-slate-500"><a href="/" class="text-indigo-300 hover:text-indigo-200">← Return to candidate portal</a></p>
+      </div>
+    </section>
+    <aside class="hidden border-l border-slate-800 bg-gradient-to-br from-indigo-950 via-slate-950 to-slate-950 p-12 lg:flex lg:flex-col lg:justify-between">
+      <div>
+        <span class="eyebrow text-indigo-300">EVIDENCE-BACKED HIRING</span>
+        <h2 class="mt-7 max-w-lg text-5xl font-semibold leading-tight">A private command center for thoughtful teams.</h2>
+        <p class="mt-6 max-w-md leading-7 text-indigo-100/65">Explore candidate profiles, compare structured scores, and ask natural-language questions grounded in the resumes your team has reviewed.</p>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-sm font-semibold">Private</p><p class="mt-1 text-xs text-indigo-100/60">Role-based access</p></div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-sm font-semibold">Grounded</p><p class="mt-1 text-xs text-indigo-100/60">Cited matches</p></div>
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-4"><p class="text-sm font-semibold">Actionable</p><p class="mt-1 text-xs text-indigo-100/60">Export-ready insights</p></div>
+      </div>
+    </aside>
+  </main>
+  <script>
+    const form = document.getElementById('hr-form');
+    const signinTab = document.getElementById('signin-tab');
+    const signupTab = document.getElementById('signup-tab');
+    const accessField = document.getElementById('access-code-field');
+    const accessCode = document.getElementById('hr-access-code');
+    const submit = document.getElementById('hr-submit');
+    const toast = document.getElementById('hr-toast');
+    let signup = false;
+
+    function setMode(nextSignup) {
+      signup = nextSignup;
+      signinTab.className = signup ? 'rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white' : 'rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-slate-900';
+      signupTab.className = signup ? 'rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-slate-900' : 'rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-400 hover:text-white';
+      signinTab.setAttribute('aria-selected', String(!signup));
+      signupTab.setAttribute('aria-selected', String(signup));
+      accessField.classList.toggle('hidden', !signup);
+      accessCode.required = signup;
+      submit.textContent = signup ? 'Create HR workspace' : 'Sign in to HR workspace';
+      toast.classList.add('hidden');
+    }
+    function showError(message) {
+      toast.textContent = message;
+      toast.className = 'mt-6 rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200';
+    }
+    signinTab.addEventListener('click', () => setMode(false));
+    signupTab.addEventListener('click', () => setMode(true));
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      submit.textContent = signup ? 'Creating workspace…' : 'Signing in…';
+      try {
+        const payload = { email: document.getElementById('hr-email').value, password: document.getElementById('hr-password').value };
+        if (signup) payload.access_code = accessCode.value;
+        const response = await fetch(signup ? '/api/auth/hr-register' : '/api/auth/login', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'Unable to complete HR authentication');
+        if (data.user?.role !== 'HR_ADMIN') throw new Error('This portal is restricted to HR administrators');
+        window.location.href = '/';
+      } catch (error) {
+        showError(error.message);
+        submit.disabled = false;
+        submit.textContent = signup ? 'Create HR workspace' : 'Sign in to HR workspace';
+      }
+    });
+  </script>
+</body>
+</html>
